@@ -1,0 +1,13 @@
+xfce/configs/xfce-desktop.diff
+xfce/configs/xfce-desktop.fixed.conf
+
+scratch/
+
+*.bak
+
+*.swp
+*.swo
+*.swn
+*~
+.DS_Store
+Thumbs.db

@@ -1,0 +1,104 @@
+/* /etc/xdg/rofi/themes/xfce-theme.rasi */
+* {
+    /* Match XFCE theme colors (overridden at runtime by toggle-theme) */
+    bg-colour:        #0f1419;
+    surface-colour:   #1a1f2e;
+    text-colour:      #e6e6e6;
+    muted-colour:     #6b7280;
+    accent-colour:    #38bdf8;
+    on-accent-colour: #0f172a;
+
+    /* Derived */
+    selected-colour:  @accent-colour;
+    urgent-colour:    #f38ba8;
+}
+
+window {
+    background-color: @bg-colour;
+    border:           1px;
+    border-color:     @accent-colour;
+    border-radius:    0;
+    padding:          4px;
+    width:            40%;
+}
+
+mainbox {
+    background-color: @bg-colour;
+    spacing:          2px;
+}
+
+inputbar {
+    background-color: @surface-colour;
+    text-color:       @text-colour;
+    padding:          4px 8px;
+    border:           0px;
+    border-radius:    0;
+    spacing:          4px;
+}
+
+entry {
+    background-color: transparent;
+    text-color:       @text-colour;
+    placeholder-color: @muted-colour;
+}
+
+listview {
+    background-color: @bg-colour;
+    spacing:          1px;
+    padding:          2px 0;
+}
+
+element {
+    background-color: transparent;
+    text-color:       @text-colour;
+    padding:          4px 8px;
+    border-radius:    0;
+}
+
+element selected {
+    background-color: @selected-colour;
+    text-color:       @on-accent-colour;
+}
+
+element urgent {
+    background-color: @urgent-colour;
+    text-color:       @bg-colour;
+}
+
+element icon {
+    size:            1.2em;
+}
+
+element text {
+    vertical-align:   0.5;
+    horizontal-align: 0.0;
+}
+
+button {
+    background-color: @surface-colour;
+    text-color:       @muted-colour;
+    border:           0;
+    border-radius:    0;
+    padding:          2px 8px;
+}
+
+button selected {
+    background-color: @accent-colour;
+    text-color:       @on-accent-colour;
+}
+
+scrollbar {
+    handle-color:     @muted-colour;
+    background-color: @surface-colour;
+}
+
+message {
+    background-color: @surface-colour;
+    border:           0;
+    padding:          4px;
+}
+
+textbox {
+    background-color: transparent;
+    text-color:       @text-colour;
+}

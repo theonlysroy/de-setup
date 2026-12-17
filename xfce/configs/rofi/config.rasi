@@ -1,0 +1,51 @@
+/* /etc/xdg/rofi/config.rasi */
+configuration {
+    /* Combi mode: run commands + applications + windows */
+    modes: "combi";
+    combi-modes: "run,drun,window";
+
+    /* Monitor behaviour: open on monitor with cursor */
+    display-on: "mouse";
+
+    /* Appearance */
+    font: "JetBrainsMono Nerd Font 11";
+    show-icons: true;
+
+    /* Compact sizing */
+    width: 40;
+    lines: 8;
+    columns: 1;
+    spacing: 2;
+    padding: 4;
+    margin: 2;
+
+    /* Location: center of the monitor */
+    location: 0;        /* center */
+    x-offset: 0;
+    y-offset: 0;
+
+    /* No terminal for drun */
+    terminal: "alacritty";
+
+    /* Don't index rofi's own files */
+    run-command: "{cmd}";
+    run-list-command: "";
+    window-match-fields: "title,class,role,name";
+    drun-match-fields: "name,generic,exec,categories,keywords";
+
+    /* Hide scrollbar for compact look */
+    scrollbar: false;
+    sidebar-mode: false;
+
+    /* Case insensitive */
+    case-sensitive: false;
+
+    /* Sorting */
+    sort: true;
+    sorting-method: "fzf";
+
+    /* Matching */
+    matching: "fuzzy";
+}
+
+@theme "/etc/xdg/rofi/themes/xfce-theme.rasi"

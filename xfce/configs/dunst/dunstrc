@@ -1,0 +1,141 @@
+# /etc/xdg/dunst/dunstrc
+# System-wide Dunst notification daemon configuration
+
+[global]
+    # Monitor behaviour
+    monitor = 0                         # primary monitor
+    follow = mouse                      # or "keyboard" or "none"
+
+    # Geometry: width x height, position
+    # width = 320, offset from top-right corner
+    geometry = "320x50-10+40"
+    # Height limit for messages
+    height = 200
+    # Hint: "size" for max characters per message
+    word_wrap = yes
+    ignore_newline = no
+
+    # Alignment
+    align = left
+    vertical_alignment = top
+
+    # Truncation
+    ellipsize = middle
+    stack_duplicates = true              # collapse identical
+    hide_duplicate_count = false         # show count badge
+
+    # Positioning: top-center of primary monitor
+    origin = top-center
+    offset = "0x20"
+
+    # Width
+    width = 320
+
+    # Notification center: show action buttons
+    show_action_buttons = true
+    show_indicators = true
+
+    # Scale
+    scale = 0
+
+    # Frame and border
+    frame_width = 1
+    frame_color = "#38bdf8"              # accent color
+    separator_color = frame
+
+    # Transparency
+    transparency = 0
+    # Corner radius (squared = 0)
+    corner_radius = 0
+
+    # Font
+    font = "JetBrainsMono Nerd Font 10"
+
+    # Line height
+    line_height = 2
+
+    # Format
+    format = "<b>%s</b>\n%b"
+    markup = full
+
+    # Timeouts
+    timeout = 5                          # seconds
+    idle_threshold = 30
+
+    # History
+    history_length = 30                  # number of notifications in history
+
+    # Sound
+    sound = "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga"
+
+    # Mouse bindings
+    mouse_left_click = close_current
+    mouse_middle_click = pause
+    mouse_right_click = context
+
+    # Progress bar
+    progress_bar = true
+    progress_bar_height = 6
+    progress_bar_frame_width = 1
+    progress_bar_min_width = 100
+    progress_bar_max_width = 300
+
+    # Icons
+    icon_position = left
+    min_icon_size = 32
+    max_icon_size = 64
+    icon_path = "/usr/share/icons/Adwaita/32x32/status/:/usr/share/icons/Adwaita/32x32/devices/"
+
+    # Category-based rules
+    sticky_history = yes
+    sort = yes
+
+[urgency_low]
+    background = "#1a1f2e"
+    foreground = "#6b7280"
+    timeout = 5
+    frame_color = "#6b7280"
+
+[urgency_normal]
+    background = "#1a1f2e"
+    foreground = "#e6e6e6"
+    timeout = 5
+    frame_color = "#38bdf8"
+
+[urgency_critical]
+    background = "#f38ba8"
+    foreground = "#0f1419"
+    timeout = 0                        # sticky until actioned
+    frame_color = "#f38ba8"
+
+# ── Category rules ──
+
+[slack]
+    appname = "Slack"
+    stack_duplicates = true
+    ellipsize = middle
+    format = "<b>%s</b>\n%b"
+
+[telegram]
+    appname = "Telegram*"
+    stack_duplicates = true
+
+[firefox]
+    appname = "Firefox*"
+    stack_duplicates = true
+
+[brave]
+    appname = "Brave*"
+    stack_duplicates = true
+
+[librewolf]
+    appname = "LibreWolf*"
+    stack_duplicates = true
+
+[spotify]
+    appname = "Spotify"
+    skip_display = true                 # don't show in popup
+
+[mpd]
+    appname = "mpd"
+    skip_display = true
