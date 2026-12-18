@@ -2,7 +2,7 @@
 
 A modular XFCE desktop configuration installer that installs everything to the user's home directory (`~/.config/xfce/`).
 
-No system-wide changes — fonts are handled separately by `../fonts/install.sh`.
+Fonts are handled separately by `../fonts/install.sh`. The first run from a TTY installs required packages and writes `~/.xinitrc` so you can start XFCE with `startx` (no display manager).
 
 ## Directory Structure
 
@@ -11,6 +11,7 @@ xfce/
 ├── install.sh              # Run as normal user (no sudo)
 ├── modules/
 │   ├── 00-utils.sh         # Shared utilities
+│   ├── 00-bootstrap.sh     # TTY phase: packages + ~/.xinitrc (startxfce4)
 │   ├── 01-desktop.sh       # XFCE desktop settings (xfconf: panel, workspaces, keybinds, WM)
 │   ├── 02-themes.sh        # GTK/xfwm4 themes → ~/.local/share/themes/
 │   ├── 03-wallpaper.sh     # Wallpaper images → ~/.config/xfce/wallpapers/
@@ -38,18 +39,36 @@ xfce/
 
 ## Quick Start
 
+The setup runs in two phases because `xfconf-query` only works inside a live XFCE session. Run it as your normal user (**not** with `sudo`), and do not use a display manager — the TTY bootstrap disables common display managers automatically.
+
 ```bash
 # 1. Install fonts first (sudo required)
 sudo ./fonts/install.sh
 
-# 2. Install XFCE configs (as your normal user)
+# 2. From the TTY, run the installer as your normal user
 bash ./xfce/install.sh
+#    - Phase 1 installs packages and writes ~/.xinitrc (launches XFCE via startxfce4)
 
-# 3. Log out and log back in
+# 3. Start the desktop from the TTY
+startx
+
+# 4. Inside XFCE, open a terminal and re-run the installer
+bash ./xfce/install.sh
+#    - The script auto-detects the XFCE session and applies xfconf settings
+```
+
+If both XFCE and i3 are installed, choose the session when starting X:
+
+```bash
+startx                 # default session from ~/.config/de-setup/session
+DE_SESSION=xfce startx # force XFCE
+DE_SESSION=i3 startx   # force i3
 ```
 
 ## Design
 
+- **Two-phase TTY-first**: packages + `~/.xinitrc` first, then xfconf settings on re-run inside XFCE
+- **No display manager**: `~/.xinitrc` starts XFCE with `startxfce4` from `startx`
 - **User-specific**: Everything goes to `~/.config/xfce/` and `~/.local/`
 - **Modular**: Each concern in its own file
 - **Symlinked configs**: Rofi, Dunst, Alacritty configs are symlinked from `~/.config/xfce/` to their standard locations

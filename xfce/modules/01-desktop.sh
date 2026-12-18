@@ -11,8 +11,20 @@
 configure_01_desktop() {
     log_info "Configuring XFCE desktop settings..."
 
+    # ── Clock config (dual timezone) — standalone file, not xfconf ──
+    local clock_file="${XFCE_CONFIG}/clock.rc"
+    safe_write "$clock_file" \
+"[clock]
+timezones=Asia/Calcutta,Europe/London
+display-format=%H:%M %d-%b-%y
+display-secondiary-timezone=true
+secondiary-timezone-format=%H:%M %Z
+secondiary-timezone-location=auto
+tooltip-format=%A %d %B %Y
+font-name=JetBrainsMono Nerd Font 10"
+
     if ! is_xfce; then
-        log_warn "Not running XFCE. Skipping xfconf settings."
+        log_warn "Not running inside XFCE. Skipping xfconf settings (will apply on re-run inside XFCE)."
         return
     fi
 
@@ -30,18 +42,6 @@ configure_01_desktop() {
     else
         log_warn "Config file not found: ${config_file}"
     fi
-
-    # ── Clock config (dual timezone) — standalone file, not xfconf ──
-    local clock_file="${XFCE_CONFIG}/clock.rc"
-    safe_write "$clock_file" \
-"[clock]
-timezones=Asia/Calcutta,Europe/London
-display-format=%H:%M %d-%b-%y
-display-secondiary-timezone=true
-secondiary-timezone-format=%H:%M %Z
-secondiary-timezone-location=auto
-tooltip-format=%A %d %B %Y
-font-name=JetBrainsMono Nerd Font 10"
 
     log_ok "Desktop settings applied."
     log_info "  → 6 workspaces, Super+1..6 to switch"

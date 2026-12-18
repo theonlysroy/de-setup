@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 #===============================================================================
 # xfce/install.sh — XFCE user-specific desktop installer
-#     bash ./xfce/install.sh
+#   Run from a TTY as your normal user (do not use sudo):
+#     bash ./xfce/install.sh   (phase 1: packages + ~/.xinitrc)
+#     startx
+#     bash ./xfce/install.sh   (phase 2 inside XFCE: xfconf settings)
 #===============================================================================
 set -euo pipefail
 
@@ -41,8 +44,10 @@ main() {
     echo ""
 
     if [[ "${EUID}" -eq 0 ]]; then
-        log_warn "Running as root. XFCE configs will go to root's home."
-        log_warn "Run as your normal user instead."
+        log_error "Do not run this installer with sudo/root."
+        log_error "It writes configs to your user home and calls sudo only for packages."
+        log_error "Run as your normal user: bash ${SCRIPT_DIR}/install.sh"
+        exit 1
     fi
 
     log_info "Installing to:"
@@ -51,7 +56,21 @@ main() {
     log_info "  Scripts: ${LOCAL_BIN} (symlinked)"
     echo ""
 
-    # Run all modules
+    local in_xfce=0
+    if is_xfce; then
+        in_xfce=1
+        log_info "XFCE session detected — applying xfconf desktop settings."
+    else
+        log_info "No XFCE session detected — running TTY bootstrap first."
+    fi
+    echo ""
+
+    # Phase 1 (TTY): packages + ~/.xinitrc only when not inside XFCE
+    if [[ "${in_xfce}" -eq 0 ]]; then
+        run_module "00-bootstrap"
+    fi
+
+    # File-based configs always run; xfconf parts only apply inside XFCE
     run_module "01-desktop"
     run_module "02-themes"
     run_module "03-wallpaper"
@@ -65,8 +84,21 @@ main() {
     run_module "11-scripts"
 
     echo ""
-    log_ok "XFCE setup complete!"
-    log_info "  Log out and back in, or run: xfce4-panel -r"
+    if [[ "${in_xfce}" -eq 1 ]]; then
+        log_ok "XFCE setup complete!"
+        log_info "  Restart the panel if needed: xfce4-panel -r"
+    else
+        log_ok "Phase 1 (TTY bootstrap) complete!"
+        log_info "Packages and ~/.xinitrc are installed. No display manager is used."
+        echo ""
+        log_info "Next steps:"
+        log_info "  1. From this TTY (after rebooting, log in at the TTY first), run:"
+        log_info "       startx"
+        log_info "     ~/.xinitrc will launch XFCE with startxfce4."
+        log_info "  2. Inside XFCE, open a terminal and re-run this installer:"
+        log_info "       bash ${SCRIPT_DIR}/install.sh"
+        log_info "     It will auto-detect the XFCE session and apply xfconf settings."
+    fi
 }
 
 main "$@"

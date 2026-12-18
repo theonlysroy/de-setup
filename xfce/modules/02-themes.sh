@@ -34,11 +34,9 @@ configure_02_themes() {
       cp "${THEMES_DIR}/warm/colors.conf" "${color_dir}/warm.conf"
     fi
 
-    # ── Set active theme via xfconf ──
-    if is_xfce; then
-      xfce_set "xfwm4" "/general/theme" "xfce-cool"
-      mkdir -p "${HOME}/.config/gtk-3.0"
-      cat > "${HOME}/.config/gtk-3.0/settings.ini" <<GTK3
+    # ── GTK3 settings file (plain file, safe in TTY phase) ──
+    mkdir -p "${HOME}/.config/gtk-3.0"
+    cat > "${HOME}/.config/gtk-3.0/settings.ini" <<GTK3
 [Settings]
 gtk-font-name=JetBrainsMono Nerd Font 10
 gtk-theme-name=xfce-cool
@@ -49,6 +47,10 @@ gtk-xft-antialias=1
 gtk-xft-hintstyle=hintslight
 gtk-xft-rgba=rgb
 GTK3
+
+    # ── Set active theme via xfconf (only available inside XFCE) ──
+    if is_xfce; then
+      xfce_set "xfwm4" "/general/theme" "xfce-cool"
     fi
 
     log_ok "Themes installed."

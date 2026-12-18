@@ -71,12 +71,12 @@ for_window [class="(?i)Brave-browser"] border pixel 1
 for_window [class="(?i)thunar"] border pixel 1
 
 # Assign apps to workspaces
-assign [class="(?i)Brave-browser"] → 1
-assign [class="(?i)Librewolf"] → 1
-assign [class="(?i)Alacritty"] → 2
-assign [class="(?i)thunar"] → 3
-assign [class="(?i)Zed"] → 4
-assign [class="(?i)Slack"] → 5
+assign [class="(?i)Brave-browser"] 1
+assign [class="(?i)Librewolf"] 1
+assign [class="(?i)Alacritty"] 2
+assign [class="(?i)thunar"] 3
+assign [class="(?i)Zed"] 4
+assign [class="(?i)Slack"] 5
 
 # ── Layout defaults ──
 workspace_layout tabbed

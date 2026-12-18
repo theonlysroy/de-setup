@@ -2,10 +2,11 @@
 #===============================================================================
 # i3/install.sh — i3 user-specific desktop installer
 #   Installs everything to ~/.config/i3/ and ~/.local/
-#   No system-wide changes (fonts handled separately by fonts/install.sh)
+#   TTY first run installs packages + ~/.xinitrc; fonts handled separately by fonts/install.sh
 #
-#   Run as your normal user (no sudo):
+#   Run from a TTY as your normal user (do not use sudo):
 #     bash ./i3/install.sh
+#     startx
 #===============================================================================
 set -euo pipefail
 
@@ -43,14 +44,30 @@ main() {
     echo ""
 
     if [[ "${EUID}" -eq 0 ]]; then
-        log_warn "Running as root. i3 configs will go to root's home."
-        log_warn "Run as your normal user instead."
+        log_error "Do not run this installer with sudo/root."
+        log_error "It writes configs to your user home and calls sudo only for packages."
+        log_error "Run as your normal user: bash ${SCRIPT_DIR}/install.sh"
+        exit 1
     fi
 
     log_info "Installing to:"
     log_info "  Config:  ${I3_CONFIG}"
     log_info "  Scripts: ${LOCAL_BIN} (symlinked)"
     echo ""
+
+    local in_i3=0
+    if is_i3; then
+        in_i3=1
+        log_info "i3 session detected — applying configuration."
+    else
+        log_info "No i3 session detected — running TTY bootstrap first."
+    fi
+    echo ""
+
+    # Phase 1 (TTY): packages + ~/.xinitrc only when not inside i3
+    if [[ "${in_i3}" -eq 0 ]]; then
+        run_module "00-bootstrap"
+    fi
 
     # Run all modules
     run_module "01-i3-config"
@@ -67,8 +84,28 @@ main() {
     run_module "12-scripts"
 
     echo ""
-    log_ok "i3 setup complete!"
-    log_info "  Log out, select i3 in LightDM, and log back in."
+    if [[ "${in_i3}" -eq 1 ]]; then
+        log_ok "i3 setup complete!"
+        if command -v i3-msg &>/dev/null; then
+            i3-msg reload 2>/dev/null || true
+            i3-msg restart 2>/dev/null || true
+            log_info "  Reloaded i3."
+        else
+            log_info "  Restart i3 to apply: Super+Shift+r"
+        fi
+    else
+        log_ok "i3 setup complete (TTY installation)!"
+        log_info "Packages, ~/.xinitrc, and all i3 configs are installed."
+        log_info "No display manager is used."
+        echo ""
+        log_info "Next steps:"
+        log_info "  1. From this TTY (after rebooting, log in at the TTY first), run:"
+        log_info "       startx"
+        log_info "     ~/.xinitrc will launch i3."
+        log_info "  2. Optional: if you re-run this installer inside i3 it will reload i3:"
+        log_info "       bash ${SCRIPT_DIR}/install.sh"
+        log_info "  To start the other desktop instead: DE_SESSION=xfce startx"
+    fi
 }
 
 main "$@"

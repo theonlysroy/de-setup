@@ -111,9 +111,120 @@ symlink_config_to_standard() {
     log_ok "Symlinked: ${std_path} → ${src}"
 }
 
-# ---- Detect if running in XFCE ----
+# ---- Detect if running in an XFCE session ----
 is_xfce() {
-    [[ "${XDG_CURRENT_DESKTOP,,}" == *"xfce"* ]]
+    # Must be inside a graphical X session (false on a bare TTY)
+    [[ -n "${DISPLAY:-}" ]] || return 1
+    [[ "${XDG_CURRENT_DESKTOP:-}" == *[Xx][Ff][Cc][Ee]* ]] && return 0
+    [[ "${DESKTOP_SESSION:-}" == *[Xx][Ff][Cc][Ee]* ]] && return 0
+    # Fallback for startx/xinit sessions where env vars may be unset
+    pgrep -u "${USER:-$(id -un)}" -x xfce4-session &>/dev/null && return 0
+    pgrep -u "${USER:-$(id -un)}" -x xfwm4 &>/dev/null && return 0
+    return 1
+}
+
+# ---- Install system packages (TTY phase) ----
+install_packages() {
+    local packages=("$@")
+
+    if ! command -v apt-get &>/dev/null; then
+        log_warn "apt-get not found. Install these packages manually:"
+        log_warn "  ${packages[*]}"
+        return 0
+    fi
+
+    local -a sudo_cmd=()
+    if [[ "${EUID}" -ne 0 ]]; then
+        if command -v sudo &>/dev/null; then
+            sudo_cmd=(sudo)
+        else
+            log_warn "sudo not found and not running as root. Install these packages manually:"
+            log_warn "  ${packages[*]}"
+            return 0
+        fi
+    fi
+
+    log_info "Installing packages: ${packages[*]}"
+    "${sudo_cmd[@]}" apt-get update || log_warn "apt-get update failed; trying install anyway..."
+    if ! "${sudo_cmd[@]}" apt-get install -y "${packages[@]}"; then
+        log_error "Package installation failed. Install manually:"
+        log_error "  sudo apt install ${packages[*]}"
+        return 1
+    fi
+}
+
+# ---- Disable display managers so the system boots to a TTY ----
+disable_display_manager() {
+    if ! command -v systemctl &>/dev/null; then
+        log_warn "systemctl not found; ensure no display manager starts at boot."
+        return 0
+    fi
+
+    local -a sudo_cmd=()
+    if [[ "${EUID}" -ne 0 ]]; then
+        if command -v sudo &>/dev/null; then
+            sudo_cmd=(sudo)
+        else
+            log_warn "sudo not found; cannot disable display manager automatically."
+            return 0
+        fi
+    fi
+
+    local dm
+    for dm in lightdm gdm3 gdm sddm lxdm xdm; do
+        if systemctl is-enabled "${dm}.service" &>/dev/null; then
+            log_info "Disabling display manager ${dm} (TTY + startx workflow)..."
+            "${sudo_cmd[@]}" systemctl disable --now "${dm}.service" \
+                || log_warn "Could not disable ${dm}.service; disable it manually."
+        fi
+    done
+}
+
+# ---- Install ~/.xinitrc (launch DE from TTY, no display manager) ----
+install_xinitrc() {
+    local default_session="$1"   # xfce | i3
+    local session_dir="${HOME}/.config/de-setup"
+    local session_file="${session_dir}/session"
+
+    ensure_dir "${session_dir}"
+    echo "${default_session}" > "${session_file}"
+
+    local content
+    content=$(cat <<'EOF'
+#!/bin/sh
+# ~/.xinitrc — managed by de-setup
+# Launch a desktop session from a TTY without a display manager:
+#   startx
+# Override the default session with DE_SESSION:
+#   DE_SESSION=xfce startx
+#   DE_SESSION=i3 startx
+
+SESSION="${DE_SESSION:-$(cat "$HOME/.config/de-setup/session" 2>/dev/null || echo xfce)}"
+
+case "$SESSION" in
+    xfce|xfce4)
+        if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && command -v dbus-launch >/dev/null 2>&1; then
+            exec dbus-launch --exit-with-session startxfce4
+        fi
+        exec startxfce4
+        ;;
+    i3)
+        if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && command -v dbus-launch >/dev/null 2>&1; then
+            exec dbus-launch --exit-with-session i3
+        fi
+        exec i3
+        ;;
+    *)
+        echo "Unknown session '$SESSION'. Use DE_SESSION=xfce or DE_SESSION=i3." >&2
+        exit 1
+        ;;
+esac
+EOF
+)
+
+    safe_write "${HOME}/.xinitrc" "${content}"
+    chmod +x "${HOME}/.xinitrc"
+    log_ok "Installed ~/.xinitrc (default session: ${default_session})"
 }
 
 # ---- XFCE xfconf helpers ----
@@ -179,7 +290,7 @@ xfce_apply_config() {
         [[ -z "$property" || -z "$type" ]] && continue
 
         # Expand placeholders
-        value="${value//\${LOCAL_BIN}/${LOCAL_BIN}}"
+        value="${value//'${LOCAL_BIN}'/${LOCAL_BIN}}"
 
         case "$type" in
             int)     xfce_set_int   "$channel" "$property" "$value" ;;

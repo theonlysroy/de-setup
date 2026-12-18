@@ -2,7 +2,7 @@
 
 A modular i3 desktop configuration installer that installs everything to `~/.config/i3/`.
 
-No system-wide changes — fonts are handled separately by `../fonts/install.sh`.
+Fonts are handled separately by `../fonts/install.sh`. The first run from a TTY installs required packages and writes `~/.xinitrc` so you can start i3 with `startx` (no display manager).
 
 ## Directory Structure
 
@@ -11,6 +11,7 @@ i3/
 ├── install.sh              # Run as normal user (no sudo)
 ├── modules/
 │   ├── 00-utils.sh         # Shared utilities
+│   ├── 00-bootstrap.sh     # TTY phase: packages + ~/.xinitrc (i3)
 │   ├── 01-i3-config.sh     # i3 config (keybinds, gaps, rules, autostart)
 │   ├── 02-polybar.sh       # Polybar panel config
 │   ├── 03-rofi.sh          # Rofi config
@@ -35,15 +36,29 @@ i3/
 
 ## Quick Start
 
+Everything is installed from the TTY as your normal user (**not** with `sudo`); no display manager or running desktop is required. The TTY bootstrap disables common display managers automatically.
+
 ```bash
 # 1. Install fonts first (sudo required)
 sudo ./fonts/install.sh
 
-# 2. Install i3 configs (as your normal user)
+# 2. From the TTY, run the installer as your normal user
 bash ./i3/install.sh
+#    - Installs packages, writes ~/.xinitrc (launches i3), and writes all i3 configs
 
-# 3. Log out, select "i3" in LightDM, log back in
+# 3. Start the desktop from the TTY
+startx
 ```
+
+No display manager is used. If both i3 and XFCE are installed, choose the session when starting X:
+
+```bash
+startx                # default session from ~/.config/de-setup/session
+DE_SESSION=i3 startx  # force i3
+DE_SESSION=xfce startx # force XFCE
+```
+
+Re-running `bash ./i3/install.sh` from inside i3 is optional; it rewrites the configs and reloads i3.
 
 ## Polybar Panel Layout
 

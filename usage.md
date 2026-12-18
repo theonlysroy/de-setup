@@ -15,7 +15,7 @@ Both share fonts at the system level. Everything else (configs, themes, keybinds
 
 ## 1. Install Fonts (System-wide)
 
-This is the **only step that requires sudo**. Fonts are large files (~200MB+ each), so they're installed once system-wide instead of per-user.
+Run this step with `sudo`. Fonts are large files (~200MB+ each), so they're installed once system-wide instead of per-user. The desktop installers must be run as your normal user (not root); they call `sudo` themselves only for package installation.
 
 ```bash
 sudo ./fonts/install.sh
@@ -32,7 +32,16 @@ Run this once before setting up either desktop.
 
 ## 2. Set Up XFCE Desktop
 
+Run this from a TTY (no desktop session running). No display manager is used.
+
 ```bash
+# Phase 1 (TTY): install packages + write ~/.xinitrc
+bash ./xfce/install.sh
+
+# Start XFCE from the TTY
+startx
+
+# Phase 2 (inside XFCE): auto-detects XFCE and applies xfconf settings
 bash ./xfce/install.sh
 ```
 
@@ -61,16 +70,21 @@ xfce-keybind-help     # Show keybinds in rofi
 
 ### After install
 
-1. Log out
-2. Select **XFCE Session** in LightDM
-3. Log back in
+1. Re-run `bash ./xfce/install.sh` inside the XFCE session so it applies xfconf desktop settings
+2. Restart the panel if needed: `xfce4-panel -r`
 
 ---
 
 ## 3. Set Up i3 Desktop
 
+Run this from a TTY (no desktop session running). No display manager is used.
+
 ```bash
+# TTY install: packages + ~/.xinitrc + all i3 configs
 bash ./i3/install.sh
+
+# Start i3 from the TTY
+startx
 ```
 
 ### What it does
@@ -97,10 +111,8 @@ i3-keybind-help       # Show keybinds
 
 ### After install
 
-1. Log out
-2. Select **i3** in LightDM
-3. Log back in
-4. On first launch, i3 will ask if you want to generate a config — choose **No** (the installer already created one)
+1. On first launch, i3 may ask if you want to generate a config — choose **No** (the installer already created one)
+2. Re-running `bash ./i3/install.sh` from inside i3 is optional; it reloads i3
 
 ---
 
@@ -116,31 +128,36 @@ source ~/.profile
 
 ### Install required packages
 
+The TTY phase of each installer runs the package installation automatically (via `apt-get`). If you prefer to install manually:
+
 ```bash
 # XFCE essentials
-sudo apt install xfce4 xfce4-goodies
+sudo apt install xorg xinit dbus-x11 xfce4 xfce4-goodies xfce4-terminal
 
 # i3 essentials
-sudo apt install i3 polybar picom
+sudo apt install xorg xinit dbus-x11 i3-wm i3lock polybar picom
 
 # Shared apps
 sudo apt install alacritty fish rofi dunst diodon blueman \
-                 pavucontrol feh maim xclip xdotool brightnessctl
+                 pavucontrol pulseaudio pulseaudio-utils \
+                 network-manager-gnome thunar xfce4-power-manager \
+                 maim xclip xdotool brightnessctl feh x11-xserver-utils libnotify-bin
 
 # Fonts (if not using the installer)
 sudo apt install fonts-noto-color-emoji fonts-noto-cjk
 ```
 
-### LightDM session selection
+### Starting a Desktop Without a Display Manager
 
-If LightDM doesn't show both sessions:
+The installer writes `~/.xinitrc`, which launches the desktop from the TTY using `startx`:
+
 ```bash
-# Verify session files exist
-ls /usr/share/xsessions/xfce.desktop /usr/share/xsessions/i3.desktop
-
-# If missing, install:
-sudo apt install --reinstall xfce4-session i3
+startx                 # default session (~/.config/de-setup/session)
+DE_SESSION=xfce startx # force XFCE (uses startxfce4)
+DE_SESSION=i3 startx   # force i3
 ```
+
+Do not use a display manager. If one is enabled on boot, log in on a TTY and start the session manually with `startx`.
 
 ---
 
@@ -148,7 +165,7 @@ sudo apt install --reinstall xfce4-session i3
 
 ### Switching between desktops
 
-Log out and select the other session in LightDM. Your user configs persist — both DEs read from the same home directory but keep their configs in separate folders (`~/.config/xfce/` vs `~/.config/i3/`).
+Exit the current session, return to the TTY, and start the other one with `DE_SESSION=<xfce|i3> startx`. Your user configs persist — both DEs read from the same home directory but keep their configs in separate folders (`~/.config/xfce/` vs `~/.config/i3/`).
 
 ### Shared keybinds (both DEs)
 
@@ -352,7 +369,14 @@ Now **Super+F5** will switch both the GTK theme *and* the wallpaper together.
 **"Command not found" after install**
 ```bash
 source ~/.profile
-# or log out and back in
+# exit the current session and start it again from the TTY: startx
+```
+
+**Display manager still starts at boot**
+```bash
+# The TTY bootstrap disables common display managers automatically.
+# If one is still enabled, switch to a TTY and disable it manually:
+sudo systemctl disable --now lightdm   # or gdm3, sddm, lxdm, xdm
 ```
 
 **Polybar not showing in i3**
